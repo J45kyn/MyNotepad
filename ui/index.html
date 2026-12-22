@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="liquid">
+  <head>
+    <meta charset="utf-8" />
+    <title>MyNotepad</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <nav id="menu" role="menubar" aria-label="Menu"></nav>
+    <div id="tabs" role="tablist" aria-label="Open files"></div>
+    <div id="banner" role="status" hidden></div>
+    <main>
+      <aside id="tree" aria-label="Folder" hidden></aside>
+      <section id="work">
+        <div id="editor"></div>
+        <div id="compare" hidden></div>
+        <form id="find" hidden autocomplete="off">
+          <label>Find <input name="text" /></label>
+          <label>In folder <input name="folder" /></label>
+          <button type="button" name="browse">Browse...</button>
+          <label>Files <input name="files" placeholder="*.*" size="12" /></label>
+          <label>Leave out folders <input name="skip" value=".git; node_modules" size="18" /></label>
+          <label><input type="checkbox" name="matchCase" /> Match case</label>
+          <label><input type="checkbox" name="wholeWord" /> Whole word</label>
+          <label><input type="checkbox" name="regex" /> Regular expression</label>
+          <button name="go" class="strong">Find all</button>
+          <button type="button" name="close">Close</button>
+          <output></output>
+          <div id="hits" tabindex="-1"></div>
+        </form>
+      </section>
+    </main>
+    <footer id="status"></footer>
+    <div id="toasts" aria-live="polite"></div>
+    <dialog id="ask"><form method="dialog"><h2></h2><p></p><div class="body"></div><div class="buttons"></div></form></dialog>
+  </body>
+</html>

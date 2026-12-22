@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The editor window may listen to events. Everything else goes through the commands in main.rs.",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}

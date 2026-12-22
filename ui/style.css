@@ -1,0 +1,166 @@
+/* Liquid glass: Windows blurs what is behind the window and tints it 40 % (TINT in windows_ui.rs).
+   The layers here come on top. glass.test.js checks that all text stays readable over a white desktop. */
+:root[data-theme="liquid"] {
+  --page: rgb(20 22 28 / 0.4);
+  --panel: rgb(26 29 37 / 0.45);
+  --paper: rgb(16 18 24 / 0.66);
+  --raised: rgb(30 33 42 / 0.94);
+  --text: #f5f7fb;
+  --dim: #c3c9d6;
+  --line: rgb(255 255 255 / 0.14);
+  --hover: rgb(255 255 255 / 0.12);
+  --shine: rgb(255 255 255 / 0.3);
+  --accent: #7cc0ff;
+  --selection: rgb(108 182 255 / 0.34);
+  --row: rgb(255 255 255 / 0.05);
+  --c-comment: #aab4c5;
+  --c-keyword: #c4b8ff;
+  --c-string: #8fe6a2;
+  --c-number: #ffc07a;
+  --c-function: #8cc8ff;
+  --c-type: #7fe3da;
+  --c-property: #f3dc7c;
+  --c-bad: #ffa29d;
+}
+:root[data-theme="dark"] {
+  --page: #15171c;
+  --panel: #1b1e25;
+  --paper: #14161b;
+  --raised: #23262f;
+  --text: #eceff5;
+  --dim: #aeb5c3;
+  --line: #31353f;
+  --hover: #2b2f39;
+  --shine: transparent;
+  --accent: #7cc0ff;
+  --selection: #2c4a68;
+  --row: #1b1e25;
+  --c-comment: #8b95a7;
+  --c-keyword: #b9acff;
+  --c-string: #7fdc95;
+  --c-number: #ffb366;
+  --c-function: #7cbcff;
+  --c-type: #6edbd1;
+  --c-property: #ecd36a;
+  --c-bad: #ff8f89;
+}
+:root[data-theme="light"] {
+  --page: #eceef2;
+  --panel: #f5f6f8;
+  --paper: #ffffff;
+  --raised: #ffffff;
+  --text: #16181d;
+  --dim: #4b5261;
+  --line: #d3d7df;
+  --hover: #e2e6ee;
+  --shine: transparent;
+  --accent: #0a5fb8;
+  --selection: #b9dafc;
+  --row: #f3f6fa;
+  --c-comment: #5f6878;
+  --c-keyword: #6a36c9;
+  --c-string: #156b32;
+  --c-number: #9a4a00;
+  --c-function: #0a5fb8;
+  --c-type: #00696b;
+  --c-property: #7a5900;
+  --c-bad: #b3261e;
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--dim) transparent; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; user-select: none;
+  background: var(--page); color: var(--text); font: 13px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+}
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 1px solid transparent; border-radius: 8px; padding: 4px 10px; }
+button:hover, [role="menuitem"]:focus { background: var(--hover); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+input:not([type="checkbox"]) { background: var(--hover); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
+.strong { background: var(--accent); color: #0b1118; font-weight: 600; }
+:root[data-theme="light"] .strong { color: #fff; }
+.strong:hover { background: var(--accent); filter: brightness(1.1); }
+
+#menu { display: flex; padding: 4px 8px; background: var(--panel); position: relative; z-index: 20; }
+#menu > button[aria-expanded="true"] { background: var(--hover); }
+.popup {
+  position: fixed; z-index: 30; min-width: 230px; max-height: calc(100vh - 60px); overflow: auto; padding: 6px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.45), inset 0 1px var(--shine);
+}
+.popup button { display: flex; width: 100%; gap: 24px; text-align: left; padding: 5px 10px; white-space: nowrap; }
+.popup button span { flex: 1; max-width: 520px; overflow: hidden; text-overflow: ellipsis; }
+.popup button i { width: 14px; font-style: normal; margin-right: -16px; color: var(--accent); }
+.popup button kbd { font: inherit; color: var(--dim); }
+.popup hr { border: 0; border-top: 1px solid var(--line); margin: 5px 8px; }
+.popup h3 { margin: 6px 10px 2px; font-size: 11px; color: var(--dim); font-weight: 600; }
+
+#tabs { display: flex; overflow-x: auto; scrollbar-width: none; padding: 6px 8px 0; gap: 4px; background: var(--panel); min-height: 36px; }
+.tab { display: flex; align-items: center; gap: 4px; flex: none; max-width: 260px; padding: 5px 4px 6px 12px; border-radius: 10px 10px 0 0; color: var(--dim); }
+.tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab:hover { background: var(--hover); }
+.tab[aria-selected="true"] { background: var(--paper); color: var(--text); box-shadow: inset 0 1px var(--shine); }
+.tab button { padding: 0; width: 20px; height: 20px; border-radius: 6px; line-height: 16px; }
+.tab.dirty button:not(:hover)::before { content: "\25CF"; color: var(--accent); }
+.tab.dirty button:not(:hover) b { display: none; }
+.tab b { font-weight: 400; }
+
+#banner { display: flex; align-items: center; gap: 12px; padding: 6px 14px; background: var(--raised); border-bottom: 1px solid var(--line); }
+#banner span { flex: 1; }
+main { flex: 1; min-height: 0; display: flex; }
+#tree { width: 240px; overflow: auto; padding: 8px 6px; background: var(--panel); border-right: 1px solid var(--line); }
+#tree button { display: block; width: 100%; text-align: left; padding: 3px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tree div { padding-left: 14px; }
+#tree h3 { display: flex; align-items: center; margin: 0 0 4px 8px; font-size: 12px; }
+#tree h3 span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tree h3 button { width: auto; }
+#work { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--paper); }
+#editor, #compare { flex: 1; min-height: 0; }
+#compare { overflow: auto; }
+#editor .cm-editor { height: 100%; }
+
+.cm-editor { color: var(--text); outline: none !important; font-size: var(--size, 14px); }
+.cm-editor .cm-scroller { font-family: "Cascadia Code", Consolas, monospace; line-height: 1.5; }
+.cm-editor .cm-content { caret-color: var(--text); user-select: text; }
+.cm-editor .cm-cursor, .cm-editor .cm-dropCursor { border-left: 2px solid var(--text); }
+.cm-editor .cm-gutters { background: transparent; color: var(--dim); border: 0; }
+.cm-editor .cm-activeLine, .cm-editor .cm-activeLineGutter { background: var(--row); }
+.cm-editor .cm-activeLineGutter { color: var(--text); }
+.cm-editor .cm-selectionBackground, .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: var(--selection) !important; }
+.cm-editor .cm-selectionMatch { background: var(--hover); outline: 1px solid var(--line); }
+.cm-editor .cm-searchMatch { background: rgb(255 190 80 / 0.28); outline: 1px solid rgb(255 190 80 / 0.6); }
+.cm-editor .cm-searchMatch-selected { background: rgb(255 150 60 / 0.5); }
+.cm-editor .cm-matchingBracket { background: var(--selection) !important; outline: 1px solid var(--accent); }
+.cm-editor .cm-foldPlaceholder { background: var(--hover); border-color: var(--line); color: var(--dim); }
+.cm-editor .marks { width: 14px; cursor: pointer; }
+.mark { display: inline-block; width: 9px; height: 9px; margin: 0 2px; border-radius: 50%; background: var(--accent); }
+.cm-editor .cm-panels { background: var(--raised); color: var(--text); border-color: var(--line); }
+.cm-editor .cm-search { padding: 8px 10px; font: 13px "Segoe UI", sans-serif; }
+.cm-editor .cm-textfield { background: var(--hover); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; color: var(--text); font-size: 13px; }
+.cm-editor .cm-button { background: var(--hover); border: 1px solid var(--line); border-radius: 8px; color: var(--text); font-size: 13px; }
+.cm-editor .cm-panel.cm-search [name="close"] { color: var(--text); font-size: 18px; padding: 0 8px; }
+.cm-editor .cm-tooltip { background: var(--raised); border: 1px solid var(--line); border-radius: 10px; color: var(--text); overflow: hidden; }
+.cm-editor .cm-tooltip-autocomplete ul li[aria-selected] { background: var(--selection); color: var(--text); }
+.cm-mergeView { --size: 13px; }
+
+#find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; max-height: 45%; background: var(--panel); border-top: 1px solid var(--line); overflow: hidden; }
+#find output { color: var(--dim); }
+#hits { flex: 1 0 100%; max-height: 30vh; overflow: auto; font: 12.5px "Cascadia Code", Consolas, monospace; }
+#hits h4 { margin: 6px 0 2px; font: 600 12px "Segoe UI", sans-serif; color: var(--dim); }
+#hits button { display: block; width: 100%; text-align: left; padding: 1px 8px; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+#hits button em { display: inline-block; min-width: 52px; font-style: normal; color: var(--dim); }
+#hits mark { background: rgb(255 190 80 / 0.35); color: inherit; border-radius: 3px; }
+
+#status { display: flex; gap: 4px; align-items: center; padding: 2px 10px; background: var(--panel); border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; min-height: 26px; }
+#status button { padding: 2px 8px; }
+#status span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; }
+#toasts { position: fixed; right: 16px; bottom: 40px; display: grid; gap: 8px; z-index: 40; }
+#toasts div { max-width: 440px; padding: 10px 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.4), inset 0 1px var(--shine); user-select: text; }
+dialog { min-width: 360px; max-width: 560px; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgb(0 0 0 / 0.5), inset 0 1px var(--shine); }
+dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+dialog h2 { margin: 0 0 8px; font-size: 16px; }
+dialog p { margin: 0 0 14px; white-space: pre-line; overflow-wrap: anywhere; color: var(--dim); }
+select { background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+dialog input, dialog select { width: 100%; margin-bottom: 14px; }
+dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; }
+dialog .buttons button { border-color: var(--line); }
+@media (prefers-reduced-motion: no-preference) { button, .tab { transition: background 0.12s; } }

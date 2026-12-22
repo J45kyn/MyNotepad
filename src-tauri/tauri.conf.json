@@ -1,0 +1,15 @@
+{
+  "productName": "MyNotepad",
+  "mainBinaryName": "MyNotepad",
+  "version": "1.0.0",
+  "identifier": "local.mynotepad",
+  "build": { "frontendDist": "../dist" },
+  "bundle": { "active": false, "icon": ["icons/icon.ico", "icons/icon.png"] },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  }
+}
